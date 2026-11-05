@@ -1,4 +1,3 @@
-from langgraph.graph import END
 from breaking_change_sentinel.agent.graph import route_after_test, build_graph
 from breaking_change_sentinel.agent.state import create_initial_state
 from pathlib import Path
@@ -16,7 +15,7 @@ def test_route_after_test_success() -> None:
     route = route_after_test(state)
 
     # LangGraph uses the END constant (which equals "__end__") to terminate
-    assert route == END
+    assert route == "__end__"
 
 
 def test_route_after_test_failure() -> None:
