@@ -131,3 +131,9 @@ class MigrationVectorStore:
         hits = [hit.payload for hit in search_result.points if hit.payload is not None]
 
         return hits
+
+    def __enter__(self) -> "MigrationVectorStore":
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        self.client.close()

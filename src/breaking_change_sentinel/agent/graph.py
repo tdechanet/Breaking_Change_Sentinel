@@ -17,6 +17,9 @@ def route_after_test(state: AgentState) -> Literal["generate_patch_node", "__end
     if state["test_passed"]:
         return "__end__"
 
+    if state["iteration"] >= state["max_iterations"]:
+        return "__end__"
+
     else:
         return "generate_patch_node"
 

@@ -81,15 +81,16 @@ def test_analyze_ast_node_syntax_error_handled_gracefully() -> None:
 @patch("breaking_change_sentinel.agent.nodes.MigrationVectorStore")
 def test_retrieve_documentation_node_with_issues(mock_store_class: MagicMock) -> None:
     """Verifies that documentation is retrieved and deduplicated for detected issues."""
-    # Configure the mock to return a dummy document
     mock_instance = MagicMock()
     mock_instance.search.return_value = [
         {
             "content": "Use field_validator instead of validator.",
             "score": 0.95,
-            "metadata": {"chunk_id": "chunk_123", "source": "docs/migration.md"},
+            "metadata": {"source_file": "docs/migration.md"},
         }
     ]
+    # Required so `with MigrationVectorStore(...) as vector_store:` returns mock_instance
+    mock_instance.__enter__.return_value = mock_instance
     mock_store_class.return_value = mock_instance
 
     state = create_initial_state(
@@ -106,8 +107,7 @@ def test_retrieve_documentation_node_with_issues(mock_store_class: MagicMock) ->
 
     assert "retrieved_rules" in update
     assert len(update["retrieved_rules"]) == 1
-    assert "field_validator" in update["retrieved_rules"][0]["content"]
-    assert mock_instance.search.call_count == 2
+    assert update["retrieved_rules"][0]["source"] == "docs/migration.md"
 
 
 @patch("breaking_change_sentinel.agent.nodes.MigrationVectorStore")

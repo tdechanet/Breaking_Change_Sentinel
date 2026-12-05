@@ -8,6 +8,8 @@ from typing import Any, cast
 from litellm import completion
 import subprocess
 import shutil
+import os
+import shlex
 
 from breaking_change_sentinel.agent.state import AgentState
 from breaking_change_sentinel.parser.ast_parser import parse_code_for_deprecations
@@ -66,29 +68,30 @@ def retrieve_documentation_node(state: AgentState) -> dict[str, Any]:
 
     target_module = state.get("target_module", "")
 
-    vector_store = MigrationVectorStore()
+    storage_path = os.getenv("QDRANT_STORAGE_PATH", "data/qdrant_storage")
 
     detected_issues: list[dict[str, Any]] = []
     retrieved_rules_dict: dict[str, dict[str, Any]] = {}
 
-    for usage in extracted_usages:
-        deprecation_search = vector_store.search(
-            f"{target_module}: {usage['name']} migration deprecation"
-        )
+    with MigrationVectorStore(path=storage_path) as vector_store:
+        for usage in extracted_usages:
+            deprecation_search = vector_store.search(
+                f"{target_module}: {usage['name']} migration deprecation"
+            )
 
-        if deprecation_search:
-            detected_issues.append(usage)
-            for result in deprecation_search:
-                print("Valeur de result :", result)
-                retrieved_rules_dict[result["metadata"]["chunk_id"]] = {
-                    "content": result["content"],
-                    "source": result["metadata"]["source"],
-                }
+            if deprecation_search:
+                detected_issues.append(usage)
+                for result in deprecation_search:
+                    content = result["content"]
+                    retrieved_rules_dict[content] = {
+                        "content": content,
+                        "source": result["metadata"]["source_file"],
+                    }
 
-    return {
-        "detected_issues": detected_issues,
-        "retrieved_rules": list(retrieved_rules_dict.values()),
-    }
+        return {
+            "detected_issues": detected_issues,
+            "retrieved_rules": list(retrieved_rules_dict.values()),
+        }
 
 
 def generate_patch_node(state: AgentState) -> dict[str, Any]:
@@ -103,6 +106,7 @@ def generate_patch_node(state: AgentState) -> dict[str, Any]:
     """
     detected_issues = state["detected_issues"]
     source_code = state["source_code"]
+    iteration_number = state["iteration"] + 1
 
     if not detected_issues:
         logger.info("No issues to patch. Keeping original code.")
@@ -124,7 +128,7 @@ def generate_patch_node(state: AgentState) -> dict[str, Any]:
     response = cast(
         Any,
         completion(
-            model="gpt-4o-mini",
+            model=os.getenv("LLM_MODEL", "gemini/gemini-3.8-flash"),
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": USER_PROMPT},
@@ -135,7 +139,7 @@ def generate_patch_node(state: AgentState) -> dict[str, Any]:
     txt_gen = response.choices[0].message.content
     txt_clean = txt_gen.replace("```python\n", "").replace("```", "")
 
-    return {"patched_code": txt_clean}
+    return {"patched_code": txt_clean, "iteration": iteration_number}
 
 
 def validate_patch_node(state: AgentState) -> dict[str, Any]:
@@ -157,9 +161,9 @@ def validate_patch_node(state: AgentState) -> dict[str, Any]:
 
     try:
         file_path.write_text(patched_code)
-        result = subprocess.run(
-            ["pytest", str(f"test_{file_path}")], capture_output=True, text=True
-        )
+        command = shlex.split(state.get("test_command", "pytest"))
+        result = subprocess.run(command, capture_output=True, text=True)
+
         test_passed = result.returncode == 0
         output = result.stdout + "\n" + result.stderr
     finally:

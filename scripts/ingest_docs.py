@@ -36,13 +36,11 @@ def run_ingestion(docs_dir: Path, storage_path: Path) -> int:
 
     storage_path.mkdir(parents=True, exist_ok=True)
 
-    vec_store = MigrationVectorStore(path=storage_path)
-
-    doc_ingest_pipe = DocumentationIngestionPipeline(vec_store)
-
-    chunk_count = doc_ingest_pipe.ingest_directory(docs_dir)
-
-    return chunk_count
+    with MigrationVectorStore(path=storage_path) as vec_store:
+        chunk_count = DocumentationIngestionPipeline(vec_store).ingest_directory(
+            docs_dir
+        )
+        return chunk_count
 
 
 def main() -> None:

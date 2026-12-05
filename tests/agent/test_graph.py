@@ -40,3 +40,19 @@ def test_build_graph_compiles() -> None:
     # A compiled LangGraph app has a 'name' attribute (usually "LangGraph")
     assert app is not None
     assert hasattr(app, "invoke")
+
+
+def test_route_after_test_max_iterations_reached() -> None:
+    """Verifies that the graph stops when max_iterations is reached, even if tests fail."""
+    state = create_initial_state(
+        file_path=Path("dummy.py"),
+        source_code="print('hello')",
+        target_module="pydantic",
+        max_iterations=3,
+    )
+    state["test_passed"] = False
+    state["iteration"] = 3
+
+    route = route_after_test(state)
+
+    assert route == "__end__"
