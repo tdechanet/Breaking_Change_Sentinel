@@ -57,18 +57,3 @@ def refactor_code(request: RefactorRequest) -> RefactorResponse:
             test_passed=final_state["test_passed"],
             iterations=final_state["iteration"],
         )
-    # -------------------------------------------------------------------------
-    # TODO (Active Coding):
-    # 1. Sanitize `request.filename` against path traversal using Path(...).name
-    #    (fallback to "api_target.py" if the result is empty).
-    # 2. Open a `with tempfile.TemporaryDirectory() as tmp_dir:` block.
-    # 3. Build `temp_file_path = Path(tmp_dir) / safe_filename` and write
-    #    `request.source_code` into it.
-    # 4. Inside a `try / except ValueError as exc:` block:
-    #    - Call `create_initial_state(...)` with `temp_file_path`,
-    #      `request.source_code`, `request.target_module`, and `request.max_iterations`.
-    #    - Invoke `final_state = agent_workflow.invoke(initial_state)`.
-    #    - On ValueError, raise `HTTPException(status_code=400, detail=str(exc)) from exc`.
-    # 5. Return a `RefactorResponse` mapped from `final_state`
-    #    (fallback `patched_code` to `request.source_code` if None).
-    # -------------------------------------------------------------------------

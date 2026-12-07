@@ -4,8 +4,8 @@ CLI entrypoint to ingest markdown migration documentation into persistent local 
 
 import argparse
 import logging
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from breaking_change_sentinel.rag.ingestion import DocumentationIngestionPipeline
 from breaking_change_sentinel.rag.vector_store import MigrationVectorStore
@@ -75,8 +75,8 @@ def main() -> None:
     except FileNotFoundError as exc:
         logger.error("Configuration error: %s", exc)
         sys.exit(1)
-    except Exception as exc:
-        logger.exception("Unexpected error during ingestion: %s", exc)
+    except Exception:
+        logger.exception("Unexpected error during ingestion")
         sys.exit(1)
 
 

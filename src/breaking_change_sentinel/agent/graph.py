@@ -1,12 +1,15 @@
-from typing import Literal
+from typing import Any, Literal
+
 from langgraph.graph import StateGraph
-from breaking_change_sentinel.agent.state import AgentState
+from langgraph.graph.state import CompiledStateGraph
+
 from breaking_change_sentinel.agent.nodes import (
     analyze_ast_node,
-    retrieve_documentation_node,
     generate_patch_node,
+    retrieve_documentation_node,
     validate_patch_node,
 )
+from breaking_change_sentinel.agent.state import AgentState
 
 
 def route_after_test(state: AgentState) -> Literal["generate_patch_node", "__end__"]:
@@ -24,7 +27,7 @@ def route_after_test(state: AgentState) -> Literal["generate_patch_node", "__end
         return "generate_patch_node"
 
 
-def build_graph():
+def build_graph() -> CompiledStateGraph[AgentState, Any, Any, Any]:
     """
     Constructs and compiles the LangGraph state machine.
     """

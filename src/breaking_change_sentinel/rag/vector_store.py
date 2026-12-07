@@ -3,8 +3,9 @@ Module for managing the Qdrant vector database and document embeddings.
 """
 
 import uuid
-from typing import Any
 from pathlib import Path
+from types import TracebackType
+from typing import Any, Self
 
 from fastembed import SparseTextEmbedding, TextEmbedding
 from qdrant_client import QdrantClient, models
@@ -132,8 +133,13 @@ class MigrationVectorStore:
 
         return hits
 
-    def __enter__(self) -> "MigrationVectorStore":
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.client.close()

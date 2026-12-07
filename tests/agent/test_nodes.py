@@ -3,15 +3,15 @@ Unit tests for the LangGraph agent execution nodes.
 """
 
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from breaking_change_sentinel.agent.nodes import (
     analyze_ast_node,
-    retrieve_documentation_node,
     generate_patch_node,
+    retrieve_documentation_node,
     validate_patch_node,
 )
 from breaking_change_sentinel.agent.state import create_initial_state
-from unittest.mock import MagicMock, patch
 
 
 def test_analyze_ast_node_detects_deprecated_validators() -> None:

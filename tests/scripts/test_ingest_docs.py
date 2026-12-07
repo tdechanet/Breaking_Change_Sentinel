@@ -2,9 +2,9 @@
 Integration smoke test for the documentation ingestion CLI script.
 """
 
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 
 def test_run_ingestion_cli_success(tmp_path: Path) -> None:

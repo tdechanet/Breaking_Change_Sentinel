@@ -4,12 +4,13 @@ Execution nodes for the LangGraph code migration agent.
 
 import ast
 import logging
-from typing import Any, cast
-from litellm import completion
-import subprocess
-import shutil
 import os
 import shlex
+import shutil
+import subprocess
+from typing import Any, cast
+
+from litellm import completion
 
 from breaking_change_sentinel.agent.state import AgentState
 from breaking_change_sentinel.parser.ast_parser import parse_code_for_deprecations
@@ -162,7 +163,7 @@ def validate_patch_node(state: AgentState) -> dict[str, Any]:
     try:
         file_path.write_text(patched_code)
         command = shlex.split(state.get("test_command", "pytest"))
-        result = subprocess.run(command, capture_output=True, text=True)
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
 
         test_passed = result.returncode == 0
         output = result.stdout + "\n" + result.stderr

@@ -1,9 +1,11 @@
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+
 from breaking_change_sentinel.agent.graph import build_graph
 from breaking_change_sentinel.agent.state import create_initial_state
 from breaking_change_sentinel.rag.vector_store import MigrationVectorStore
-from dotenv import load_dotenv
-import os
 
 load_dotenv()
 

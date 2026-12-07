@@ -3,6 +3,7 @@ Unit tests for AgentState initialization and validation.
 """
 
 from pathlib import Path
+
 import pytest
 
 from breaking_change_sentinel.agent.state import create_initial_state
