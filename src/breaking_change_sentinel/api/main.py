@@ -52,7 +52,7 @@ def refactor_code(request: RefactorRequest) -> RefactorResponse:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         return RefactorResponse(
-            patched_code=final_state.get("patched_code", request.source_code),
+            patched_code=final_state["patched_code"] or request.source_code,
             test_output=final_state["test_output"],
             test_passed=final_state["test_passed"],
             iterations=final_state["iteration"],
