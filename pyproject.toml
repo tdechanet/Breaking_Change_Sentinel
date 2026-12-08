@@ -17,6 +17,7 @@ dependencies = [
     "litellm>=1.106.6",
     "path>=17.1.1",
     "qdrant-client>=1.19.0",
+    "streamlit>=1.68.0",
     "uvicorn>=0.55.0",
 ]
 
