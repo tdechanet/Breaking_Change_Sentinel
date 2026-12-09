@@ -9,15 +9,18 @@ class RefactorRequest(BaseModel):
     source_code: str = Field(
         ...,
         min_length=1,
+        max_length=10_000,
         description="Raw Python source code to analyze and refactor.",
     )
     target_module: str = Field(
         ...,
         min_length=1,
+        max_length=100,
         description="Deprecated dependency name to migrate (e.g., 'pydantic').",
     )
     filename: str = Field(
         default="api_target.py",
+        max_length=255,
         description="Target filename used inside the isolated temporary directory.",
     )
     max_iterations: int = Field(
