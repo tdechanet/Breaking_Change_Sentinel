@@ -1,0 +1,9 @@
+langgraph
+qdrant-client
+fastembed
+flashrank
+litellm
+pydantic>=2.0
+python-dotenv
+httpx
+pytest

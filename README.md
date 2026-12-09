@@ -3,8 +3,9 @@ title: Breaking Change Sentinel
 emoji: 🛡️
 colorFrom: indigo
 colorTo: blue
-sdk: docker
-app_port: 7860
+sdk: gradio
+python_version: 3.11
+app_file: app.py
 ---
 
 # Breaking_Change_Sentinel
