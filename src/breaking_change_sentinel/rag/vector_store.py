@@ -5,7 +5,13 @@ Module for managing the Qdrant vector database and document embeddings.
 import uuid
 from pathlib import Path
 from types import TracebackType
-from typing import Any, Self
+import sys
+from typing import Any
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
 
 from fastembed import SparseTextEmbedding, TextEmbedding
 from qdrant_client import QdrantClient, models
